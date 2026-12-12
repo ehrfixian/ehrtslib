@@ -276,6 +276,10 @@ export class ADL2Parser {
       } else if (this.check(TokenType.INTEGER) && id.endsWith(".")) {
         // Lifecycle issue number: v1.0.0-rc.2
         id += this.advance().value;
+      } else if (id.endsWith(".") && /^[A-Za-z_][A-Za-z0-9_-]*$/.test(this.peek().value)) {
+        // A concept that is also a section keyword, tokenised as that keyword:
+        // openEHR-EHR-CLUSTER.language.v1, openEHR-EHR-CLUSTER.description.v0
+        id += this.advance().value;
       } else {
         break;
       }

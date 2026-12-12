@@ -122,6 +122,35 @@ terminology
   assertEquals(archetype.rm_release, "1.0.2");
 });
 
+Deno.test("ADL2 Parser - archetype id whose concept is a section keyword", () => {
+  for (const concept of ["language", "description", "terminology", "definition"]) {
+    const id = `openEHR-EHR-CLUSTER.${concept}.v1.0.0`;
+    const parentId = `openEHR-EHR-CLUSTER.${concept}.v0.0.1`;
+    const input = `archetype (adl_version=2.4.0)
+    ${id}
+specialize
+    ${parentId}
+
+language
+    original_language = <[ISO_639-1::en]>
+
+terminology
+    term_definitions = <
+        ["en"] = <
+            ["id1"] = <
+                text = <"Test">
+            >
+        >
+    >
+`;
+
+    const archetype = archetypeFrom(parseAdl2(input));
+
+    assertEquals(archetype.archetype_id?.value, id);
+    assertEquals(archetype.parent_archetype_id?.value, parentId);
+  }
+});
+
 Deno.test("ADL2 Parser - archetype with specialization", () => {
   const input = `archetype (adl_version=2.0.5)
     openEHR-EHR-OBSERVATION.test_specialized.v1.0.0

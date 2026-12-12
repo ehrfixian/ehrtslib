@@ -8,6 +8,8 @@ Add an entry under **Unreleased** in every PR that changes user-visible behaviou
 
 ## [Unreleased]
 
+- **ADL2 parser.** An archetype id whose concept is also a section keyword, such as `openEHR-EHR-CLUSTER.language.v1` or `openEHR-EHR-CLUSTER.description.v0`, now parses, both in the archetype header and after `specialize`. Before, the tokenizer read the concept as the `language` or `description` keyword and the parser stopped with "Expected primitive value"; ADL 1.4 archetypes with such ids also failed after conversion to ADL2.
+
 ## [0.22.0] - 2026-12-10
 
 - **ZipEHR.** `prettyPrintXhtml` now formats using an XML token scanner without trimming lines or dropping blank lines inside text nodes, so ZipEHR XHTML round-trips multi-line and padded `DV_TEXT` values losslessly with default `prettyPrint: true` ([#345](https://github.com/ErikSundvall/ehrtslib/issues/345)).
