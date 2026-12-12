@@ -24,6 +24,12 @@ import {
 /**
  * cADL Parser for definition section
  */
+/**
+ * ADL2 constraint strength keywords, indexed by their AOM2
+ * CONSTRAINT_STATUS value (required = 0 … example = 3).
+ */
+export const CONSTRAINT_STATUS_NAMES = ["required", "extensible", "preferred", "example"];
+
 export class CadlParser {
   private tokens: Token[];
   private position: number = 0;
@@ -808,8 +814,25 @@ export class CadlParser {
   }
 
   private tryParseTerminologyConstraint(): openehr_am.C_TERMINOLOGY_CODE | null {
+    // Optional constraint strength ahead of the code: `preferred [ac1]`
+    // (AOM2 C_TERMINOLOGY_CODE.constraint_status).
+    const start = this.position;
+    let status: number | undefined;
+    const statusIndex = this.check(TokenType.IDENTIFIER)
+      ? CONSTRAINT_STATUS_NAMES.indexOf(this.peek().value)
+      : -1;
+    if (statusIndex >= 0 && this.peekAhead(1)?.type === TokenType.LBRACKET) {
+      this.advance();
+      status = statusIndex;
+    }
     const first = this.parseOneTerminologyConstraint();
-    if (!first) return null;
+    if (!first) {
+      this.position = start;
+      return null;
+    }
+    if (status !== undefined) {
+      first.constraint_status = new openehr_am.CONSTRAINT_STATUS(status);
+    }
     const runtime = first as openehr_am.C_TERMINOLOGY_CODE & {
       code_list?: string[];
       terminology_id?: string;

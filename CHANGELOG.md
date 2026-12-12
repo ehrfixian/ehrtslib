@@ -8,6 +8,8 @@ Add an entry under **Unreleased** in every PR that changes user-visible behaviou
 
 ## [Unreleased]
 
+- **ADL2 constraint strength.** The cADL parser reads a constraint status keyword ahead of a terminology code (`required [ac1]`, `extensible [ac1]`, `preferred [ac1]`, `example [ac1]`, as in the ADL2 grammar's `c_terminology_code`) into `C_TERMINOLOGY_CODE.constraint_status` (0 to 3). Before, the keyword was a fatal parse error. `ADL2Serializer` (and so `OPT2Serializer`) writes it back. New export `CONSTRAINT_STATUS_NAMES` from `parser/cadl_parser.ts`.
+
 ## [0.22.0] - 2026-12-10
 
 - **ZipEHR.** `prettyPrintXhtml` now formats using an XML token scanner without trimming lines or dropping blank lines inside text nodes, so ZipEHR XHTML round-trips multi-line and padded `DV_TEXT` values losslessly with default `prettyPrint: true` ([#345](https://github.com/ErikSundvall/ehrtslib/issues/345)).
