@@ -5,7 +5,7 @@
  * resolves overlay references against them.
  */
 
-import { assert, assertEquals } from "jsr:@std/assert@1";
+import { assert, assertEquals } from "@std/assert";
 import { ADL2Tokenizer } from "../../../parser/adl2_tokenizer.ts";
 import { ADL2Parser } from "../../../parser/adl2_parser.ts";
 import { ADL2Serializer } from "../../../generation/adl2_serializer.ts";
