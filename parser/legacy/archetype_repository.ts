@@ -130,7 +130,7 @@ export class ArchetypeRepository implements ArchetypeResolver {
         await this.loadDirectory(path);
         continue;
       }
-      if (!/\.(adl|adls|opt|oet|t\.json|xml)$/i.test(entry.name)) continue;
+      if (!/\.(adl|adls|adlt|opt|oet|t\.json|xml)$/i.test(entry.name)) continue;
       try {
         const text = await Deno.readTextFile(path);
         this.loadFile(path, text);
@@ -237,6 +237,8 @@ export class ArchetypeRepository implements ArchetypeResolver {
     const baseName = templateBasename(path);
     if (baseName) keys.add(baseName);
     for (const key of keys) this.rememberTemplate(key, template);
+    // Overlays carried in the template file resolve like archetypes.
+    for (const overlay of template.overlays ?? []) this.add(overlay);
   }
 
   private rememberTemplate(id: string, template: openehr_am.TEMPLATE): void {

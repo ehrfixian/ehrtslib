@@ -243,6 +243,33 @@ function inlineArchetypeRoot(
   return result;
 }
 
+/** Archetype id without namespace and with only the major version. */
+function overlayKey(id: string): string {
+  return id.replace(/^[^:]*::/, "").replace(/(\.v\d+)(\.[^.]+)*$/, "$1");
+}
+
+/**
+ * A source template's own overlays (`template_overlay` sections of an .adlt)
+ * take precedence over the resolver, so a template file can be flattened
+ * without adding its overlays to a repository first.
+ */
+function withTemplateOverlays(
+  source: openehr_am.TEMPLATE | openehr_am.ARCHETYPE,
+  resolver: ArchetypeResolver,
+): ArchetypeResolver {
+  const overlays = source instanceof openehr_am.TEMPLATE ? source.overlays : undefined;
+  if (!overlays?.length) return resolver;
+  const byKey = new Map<string, openehr_am.ARCHETYPE>();
+  for (const overlay of overlays) {
+    const id = overlay.archetype_id?.value;
+    if (id) byKey.set(overlayKey(id), overlay);
+  }
+  return {
+    resolve: (archetypeId) =>
+      byKey.get(overlayKey(archetypeId)) ?? resolver.resolve(archetypeId),
+  };
+}
+
 /**
  * Build an operational template from a source template or archetype.
  */
@@ -250,6 +277,7 @@ export function flattenToOperationalTemplate(
   source: openehr_am.TEMPLATE | openehr_am.ARCHETYPE,
   resolver: ArchetypeResolver,
 ): openehr_am.OPERATIONAL_TEMPLATE {
+  resolver = withTemplateOverlays(source, resolver);
   const opt = new openehr_am.OPERATIONAL_TEMPLATE();
 
   opt.archetype_id = source.archetype_id;

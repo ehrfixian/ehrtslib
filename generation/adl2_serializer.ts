@@ -112,7 +112,11 @@ export class ADL2Serializer {
 
   serialize(archetype: openehr_am.ARCHETYPE): string {
     const indent = this.config.indent || "    ";
-    let adl = "archetype";
+    let adl = archetype instanceof openehr_am.TEMPLATE_OVERLAY
+      ? "template_overlay"
+      : archetype instanceof openehr_am.TEMPLATE
+      ? "template"
+      : "archetype";
 
     if (archetype.adl_version || archetype.rm_release) {
       adl += " (";
@@ -159,6 +163,12 @@ export class ADL2Serializer {
       getRmOverlayVisibility(archetype),
       indent,
     );
+
+    if (archetype instanceof openehr_am.TEMPLATE) {
+      for (const overlay of archetype.overlays ?? []) {
+        adl += `\n${"-".repeat(70)}\n\n` + this.serialize(overlay);
+      }
+    }
 
     return adl;
   }

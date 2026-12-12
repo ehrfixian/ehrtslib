@@ -8,6 +8,8 @@ Add an entry under **Unreleased** in every PR that changes user-visible behaviou
 
 ## [Unreleased]
 
+- **ADL2 template overlays.** The ADL2 parser reads the `template_overlay` sections of a source template (.adlt) into the new `TEMPLATE.overlays` (`TEMPLATE_OVERLAY[]`). Before, the terminology scan ran on past the first `template_overlay`, so the template's `definition` and `terminology` were overwritten by the last overlay's and the overlays were lost. A file holding one overlay on its own parses as `kind: "archetype"` with a `TEMPLATE_OVERLAY`. `flattenToOperationalTemplate` resolves archetype references against the template's own overlays first, `ArchetypeRepository` registers them when it loads the template (and `loadDirectory` now reads `.adlt` files), and `ADL2Serializer` writes `template` / `template_overlay` headers and the overlays back after the template.
+
 ## [0.22.0] - 2026-12-10
 
 - **ZipEHR.** `prettyPrintXhtml` now formats using an XML token scanner without trimming lines or dropping blank lines inside text nodes, so ZipEHR XHTML round-trips multi-line and padded `DV_TEXT` values losslessly with default `prettyPrint: true` ([#345](https://github.com/ErikSundvall/ehrtslib/issues/345)).

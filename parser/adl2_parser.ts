@@ -102,6 +102,13 @@ export class ADL2Parser {
         warnings: this.warnings,
       };
     }
+    if (keyword === TokenType.TEMPLATE_OVERLAY) {
+      // A lone overlay (one overlay per file). Returned as an archetype so
+      // it can be added to an archetype repository like any other.
+      const archetype = this.parseTemplateOverlay();
+      this.warnCodingVersion(archetype);
+      return { kind: "archetype", archetype, errors: this.errors, warnings: this.warnings };
+    }
     if (keyword === TokenType.ARCHETYPE) {
       const archetype = this.parseArchetype();
       this.warnCodingVersion(archetype);
@@ -115,7 +122,18 @@ export class ADL2Parser {
 
   private parseTemplate(): openehr_am.TEMPLATE {
     this.consumeKeyword(TokenType.TEMPLATE, "Expected 'template' keyword");
-    return this.parseAuthoredArchetype(new openehr_am.TEMPLATE());
+    const template = this.parseAuthoredArchetype(new openehr_am.TEMPLATE());
+    // A source template (.adlt) may carry its overlays after its own
+    // sections, each starting with `template_overlay` (ADL2 §11).
+    while (this.check(TokenType.TEMPLATE_OVERLAY)) {
+      (template.overlays ??= []).push(this.parseTemplateOverlay());
+    }
+    return template;
+  }
+
+  private parseTemplateOverlay(): openehr_am.TEMPLATE_OVERLAY {
+    this.consumeKeyword(TokenType.TEMPLATE_OVERLAY, "Expected 'template_overlay' keyword");
+    return this.parseAuthoredArchetype(new openehr_am.TEMPLATE_OVERLAY());
   }
 
   private parseOperationalTemplate(): openehr_am.OPERATIONAL_TEMPLATE {
@@ -547,7 +565,8 @@ export class ADL2Parser {
           token.type === TokenType.ONTOLOGY ||
           token.type === TokenType.ANNOTATIONS ||
           token.type === TokenType.RM_OVERLAY ||
-          token.type === TokenType.COMPONENT_TERMINOLOGIES)
+          token.type === TokenType.COMPONENT_TERMINOLOGIES ||
+          token.type === TokenType.TEMPLATE_OVERLAY)
       ) {
         break;
       }
@@ -589,7 +608,8 @@ export class ADL2Parser {
           token.type === TokenType.TERMINOLOGY ||
           token.type === TokenType.ANNOTATIONS ||
           token.type === TokenType.COMPONENT_TERMINOLOGIES ||
-          token.type === TokenType.RM_OVERLAY)
+          token.type === TokenType.RM_OVERLAY ||
+          token.type === TokenType.TEMPLATE_OVERLAY)
       ) {
         break;
       }
